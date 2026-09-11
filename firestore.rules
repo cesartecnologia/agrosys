@@ -263,7 +263,11 @@ service cloud.firestore {
     function validFuelInShape() {
       return validText(request.resource.data.tanque_id, true, 180)
       && validText(request.resource.data.data_reabastecimento, true, 40)
-      && validFuelType(request.resource.data.tipo_combustivel)
+      && (
+        !request.resource.data.keys().hasAny(["tipo_combustivel"])
+        || request.resource.data.tipo_combustivel == null
+        || validFuelType(request.resource.data.tipo_combustivel)
+      )
       && validNonNegativeNumber(request.resource.data.litros)
       && request.resource.data.litros > 0
       && (
