@@ -51,6 +51,11 @@ function parseNumber(value: string, field: FormField) {
   return number;
 }
 
+function decimalFromInput(value: string) {
+  const number = Number(value.replace(",", "."));
+  return Number.isFinite(number) ? number : null;
+}
+
 function parseTags(value: string, field: FormField) {
   const items = value
     .split(",")
@@ -334,6 +339,16 @@ export function RecordForm({ module, initial, onSubmit, onCancel }: Props) {
   function setValue(name: string, value: string) {
     setValues((current) => {
       const next = { ...current, [name]: value };
+
+      if (module.key === "reabastecimentos_tanque" && (name === "litros" || name === "valor_litro")) {
+        const liters = decimalFromInput(next.litros ?? "");
+        const literValue = decimalFromInput(next.valor_litro ?? "");
+
+        if (liters !== null && literValue !== null && liters >= 0 && literValue >= 0) {
+          const total = Number((liters * literValue).toFixed(2));
+          next.valor_total = total ? String(total) : "";
+        }
+      }
 
       return next;
     });
