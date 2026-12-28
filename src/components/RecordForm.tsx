@@ -4,6 +4,9 @@ import { Plus, X } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { listRecords } from "@/lib/firestore-service";
 import { formatChoiceLabel } from "@/lib/format";
+import { usePreferences } from "@/components/PreferencesProvider";
+import { isPrivateField } from "@/lib/privacy";
+import { userMessage } from "@/lib/user-message";
 import type { AppRecord, FormField, ModuleConfig } from "@/types/domain";
 
 type Props = {
@@ -202,6 +205,7 @@ function fieldIsRequired(field: FormField, values: Record<string, string>) {
 }
 
 export function RecordForm({ module, initial, onSubmit, onCancel }: Props) {
+  const { valuesHidden, togglePrivacy } = usePreferences();
   const defaults = useMemo(
     () => Object.fromEntries(module.fields.map((field) => [field.name, initialValue(field, initial)])),
     [initial, module.fields]
@@ -449,12 +453,13 @@ export function RecordForm({ module, initial, onSubmit, onCancel }: Props) {
 
       await onSubmit(payload);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Não foi possível salvar.");
+      setError(userMessage(submitError, "Não foi possível salvar. Tente novamente."));
     } finally {
       setBusy(false);
     }
   }
 
+  if (valuesHidden && module.fields.some((field) => isPrivateField(field.name))) return <div className="privacy-form-message"><p>Mostre os valores para preencher ou editar este cadastro.</p><button type="button" onClick={togglePrivacy}>Mostrar valores</button><button type="button" className="ghost-button" onClick={onCancel}>Voltar</button></div>;
   return (
     <form className="record-form" onSubmit={handleSubmit}>
       <div className="form-grid">

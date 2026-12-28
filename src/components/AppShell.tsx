@@ -12,18 +12,24 @@ import {
   FileText,
   Leaf,
   LogOut,
+  Menu,
   Sprout,
+  X,
   Users
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { CrudModule } from "@/components/CrudModule";
 import { Dashboard } from "@/components/Dashboard";
 import { LoginScreen } from "@/components/LoginScreen";
 import { NfeImporter } from "@/components/NfeImporter";
 import { Reports } from "@/components/Reports";
+import { MaintenanceWorkspace } from "@/components/MaintenanceWorkspace";
+import { AppearanceControls } from "@/components/AppearanceControls";
 import { listRecords } from "@/lib/firestore-service";
-import { canAccess, getDefaultModuleForRole } from "@/lib/rbac";
+import { canAccess } from "@/lib/rbac";
+import { maintenanceVehicleHref, moduleHref, recordHref } from "@/lib/routes";
 import { moduleGroups, modules } from "@/lib/modules";
 import type { NotifyPayload, NotifyTone } from "@/lib/notify";
 import type { AppRecord, ModuleKey } from "@/types/domain";
@@ -53,13 +59,17 @@ const groupIcons = {
   Fiscal: FileText
 };
 
-export function AppShell() {
+export function AppShell({ route = [] }: { route?: string[] }) {
+  const router = useRouter();
   const { user, profile, loading, logout } = useAuth();
-  const [activeKey, setActiveKey] = useState<ModuleKey | "nfe" | "dashboard" | "reports">("dashboard");
-  const [expandedGroup, setExpandedGroup] = useState<(typeof moduleGroups)[number] | null>(null);
+  const activeKey = (route[0] || "dashboard") as ModuleKey | "dashboard" | "reports";
+  const vehicleKey = activeKey === "manutencoes" && route[1] === "veiculo" ? route[2] : undefined;
+  const recordId = vehicleKey ? route[4] : route[1] === "novo" ? undefined : route[1];
+  const initialCreating = route[1] === "novo" || Boolean(vehicleKey && route[3] === "novo");
+  const [expandedGroup, setExpandedGroup] = useState<(typeof moduleGroups)[number] | null>(() => modules.find((module) => module.key === activeKey)?.group ?? (activeKey === "reports" ? "Empresa" : null));
   const [companyName, setCompanyName] = useState("");
-  const [selectedRecord, setSelectedRecord] = useState<AppRecord | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [navigationOpen, setNavigationOpen] = useState(false);
 
   const allowedModules = useMemo(() => {
     if (!profile) return [];
@@ -114,16 +124,12 @@ export function AppShell() {
   if (loading) return <main className="center-state">Carregando...</main>;
   if (!user || !profile) return <LoginScreen />;
 
-  const currentKey: ModuleKey = allowedModules.some((module) => module.key === activeKey)
-    ? (activeKey as ModuleKey)
-    : getDefaultModuleForRole(profile.role);
-  const currentModule = modules.find((module) => module.key === currentKey);
+  const currentModule = allowedModules.find((module) => module.key === activeKey);
   const activeModule = allowedModules.find((module) => module.key === activeKey);
 
   function activateDashboard() {
-    setSelectedRecord(null);
-    setActiveKey("dashboard");
-    setExpandedGroup(null);
+    setNavigationOpen(false);
+    router.push("/");
   }
 
   function activateGroup(group: (typeof moduleGroups)[number]) {
@@ -131,43 +137,31 @@ export function AppShell() {
   }
 
   function activateModule(key: ModuleKey | "nfe" | "reports") {
-    setSelectedRecord(null);
-    setActiveKey(key);
-
-    if (key === "nfe") {
-      setExpandedGroup("Fiscal");
-      return;
-    }
-
-    if (key === "reports") {
-      setExpandedGroup("Empresa");
-      return;
-    }
-
-    const nextModule = allowedModules.find((module) => module.key === key);
-    if (nextModule) setExpandedGroup(nextModule.group);
+    setNavigationOpen(false);
+    router.push(moduleHref(key));
   }
 
   function openModuleRecord(key: ModuleKey, record: AppRecord) {
+    setNavigationOpen(false);
     const nextModule = allowedModules.find((module) => module.key === key);
     if (!nextModule) return;
 
-    setSelectedRecord(record);
-    setActiveKey(key);
-    setExpandedGroup(nextModule.group);
+    if (record.id) router.push(recordHref(key, record.id));
   }
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
+    <div className={`app-shell${navigationOpen ? " navigation-open" : ""}`}>
+      {navigationOpen ? <button className="navigation-scrim" aria-label="Fechar navegação" onClick={() => setNavigationOpen(false)} /> : null}
+      <aside className="sidebar" id="app-navigation">
         <div className="sidebar-brand">
           <Leaf size={26} />
           <div>
-            {companyName ? <strong>{companyName}</strong> : null}
+            <strong>Agro<span>Sys</span></strong>
+            <small>{companyName || "Gestão agrícola"}</small>
           </div>
         </div>
 
-        <nav>
+        <nav aria-label="Navegação principal">
           <div className="nav-group">
             <button onClick={activateDashboard} className={activeKey === "dashboard" ? "active" : ""}>
               <LayoutDashboard size={16} />
@@ -218,7 +212,7 @@ export function AppShell() {
                     ))}
                     {hasFiscalAction && (
                       <button onClick={() => activateModule("nfe")} className={activeKey === "nfe" ? "active" : ""}>
-                        Importar NFe
+                        Importar nota fiscal
                       </button>
                     )}
                     {hasReportsAction && (
@@ -235,8 +229,10 @@ export function AppShell() {
         </nav>
 
         <footer className="sidebar-footer">
+          <span className="profile-avatar" aria-hidden="true">{profile.nome.slice(0, 1).toLocaleUpperCase("pt-BR")}</span>
           <div>
             <strong>{profile.nome}</strong>
+            <span>{profile.role === "admin" ? "Administrador" : profile.role === "operador" ? "Operador" : "Financeiro"}</span>
           </div>
           <button className="icon-button" onClick={logout} title="Sair" aria-label="Sair">
             <LogOut size={18} />
@@ -245,6 +241,11 @@ export function AppShell() {
       </aside>
 
       <main className="main-area">
+        <header className="workspace-header">
+          <button type="button" className="icon-button mobile-navigation-toggle" aria-label={navigationOpen ? "Fechar menu" : "Abrir menu"} aria-controls="app-navigation" aria-expanded={navigationOpen} onClick={() => setNavigationOpen((open) => !open)}>{navigationOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <div className="workspace-location"><span>{companyName || "Minha fazenda"}</span><span aria-hidden="true">/</span><strong>{activeKey === "dashboard" ? "Visão geral" : activeKey === "reports" ? "Relatórios" : activeKey === "nfe" ? "Importar nota fiscal" : currentModule?.title}</strong></div>
+          <AppearanceControls />
+        </header>
         {activeKey === "dashboard" ? (
           <Dashboard
             allowedModules={allowedModules}
@@ -253,20 +254,27 @@ export function AppShell() {
           />
         ) : activeKey === "reports" ? (
           <Reports allowedModules={allowedModules} />
-        ) : activeKey === "nfe" ? (
+        ) : activeKey === "nfe" && (profile.role === "admin" || profile.role === "financeiro") ? (
           <NfeImporter />
+        ) : currentModule?.key === "manutencoes" && !recordId && !initialCreating ? (
+          <MaintenanceWorkspace key={vehicleKey ?? "fleet"} vehicleKey={vehicleKey} />
         ) : currentModule ? (
           <CrudModule
-            key={`${currentModule.key}-${selectedRecord?.id ?? "list"}`}
+            key={`${currentModule.key}-${recordId ?? (initialCreating ? "new" : "list")}`}
             module={currentModule}
             activeKey={currentModule.key}
-            initialViewing={selectedRecord}
+            recordId={recordId}
+            initialCreating={initialCreating}
+            initialValues={initialCreating && vehicleKey ? { veiculo_id: vehicleKey } : undefined}
+            onCreate={() => router.push(recordHref(currentModule.key, "novo"))}
+            onOpenRecord={(record) => record.id && router.push(recordHref(currentModule.key, record.id))}
+            onBack={() => router.push(vehicleKey ? maintenanceVehicleHref(vehicleKey) : moduleHref(currentModule.key))}
             relatedModules={
               fuelModuleKeys.has(currentModule.key) ? allowedModules.filter((module) => fuelModuleKeys.has(module.key)) : []
             }
             onNavigate={activateModule}
           />
-        ) : null}
+        ) : <section className="module-content"><div className="empty-state">Você não tem acesso a esta área.</div></section>}
       </main>
 
       {toasts.length ? (

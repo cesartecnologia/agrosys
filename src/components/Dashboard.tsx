@@ -1,22 +1,9 @@
 "use client";
 
-import {
-  AlertTriangle,
-  ArrowUpRight,
-  Banknote,
-  Bell,
-  CalendarClock,
-  ChevronRight,
-  Droplets,
-  Fuel,
-  Sprout,
-  Tractor,
-  Wrench
-} from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { FarmOverview } from "@/components/FarmOverview";
 import { listRecords } from "@/lib/firestore-service";
-import { formatDateValue, formatValue, parseDateValue, toCurrency } from "@/lib/format";
+import { formatDateValue, parseDateValue, toCurrency } from "@/lib/format";
 import type { AppRecord, ModuleConfig, ModuleKey } from "@/types/domain";
 
 type Props = {
@@ -26,8 +13,6 @@ type Props = {
 };
 
 type DashboardData = Record<string, AppRecord[]>;
-type GroupSummary = { label: string; value: number };
-type PendingView = "recentes" | "todos";
 type PendingRow = {
   date: string;
   id: string;
@@ -43,20 +28,6 @@ type DashboardNotification = {
   record: AppRecord;
   sortDate: number;
   title: string;
-  value: string;
-};
-type StatCard = {
-  detail: string;
-  icon: ReactNode;
-  label: string;
-  target: ModuleKey;
-  tone: "cream" | "mint" | "lavender" | "aqua";
-  value: string;
-};
-type OperationCard = {
-  icon: ReactNode;
-  label: string;
-  tone: "purple" | "yellow" | "blue" | "green" | "violet";
   value: string;
 };
 
@@ -148,15 +119,6 @@ function groupByNumber(records: AppRecord[], labelField: string, valueField: str
     .slice(0, 6);
 }
 
-function percentage(value: number, max: number) {
-  if (!max) return 0;
-  return Math.max(4, Math.min(100, (value / max) * 100));
-}
-
-function compactNumber(value: number, suffix = "") {
-  return `${value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}${suffix}`;
-}
-
 function dateTimeValue(value: unknown) {
   return asDate(value)?.getTime() ?? Number.MAX_SAFE_INTEGER;
 }
@@ -195,32 +157,18 @@ function buildWeeklyBars(records: AppRecord[]) {
   });
 }
 
-function ProgressRow({ item, max, suffix = "" }: { item: GroupSummary; max: number; suffix?: string }) {
-  return (
-    <div className="reference-progress-row">
-      <div>
-        <strong>{item.label}</strong>
-        <span>{compactNumber(item.value, suffix)}</span>
-      </div>
-      <div className="reference-progress-track" aria-hidden="true">
-        <span style={{ width: `${percentage(item.value, max)}%` }} />
-      </div>
-    </div>
-  );
-}
-
 export function Dashboard({ allowedModules, onNavigate, onOpenRecord }: Props) {
   const [data, setData] = useState<DashboardData>({});
   const [loading, setLoading] = useState(true);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [pendingView, setPendingView] = useState<PendingView>("recentes");
-  const notificationsRef = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
 
     async function load() {
       setLoading(true);
+      setError("");
       const allowedCollections = new Set(allowedModules.map((module) => module.collection).filter(Boolean));
       const uniqueCollections = dashboardCollections.filter((collection) => allowedCollections.has(collection));
       const entries = await Promise.all(
@@ -234,34 +182,13 @@ export function Dashboard({ allowedModules, onNavigate, onOpenRecord }: Props) {
     }
 
     load().catch(() => {
-      if (active) setLoading(false);
+      if (active) { setLoading(false); setError("Não foi possível carregar o painel. Tente novamente."); }
     });
 
     return () => {
       active = false;
     };
-  }, [allowedModules]);
-
-  useEffect(() => {
-    if (!notificationsOpen) return;
-
-    function handlePointerDown(event: PointerEvent) {
-      if (!notificationsRef.current?.contains(event.target as Node)) {
-        setNotificationsOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setNotificationsOpen(false);
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [notificationsOpen]);
+  }, [allowedModules, attempt]);
 
   const summary = useMemo(() => {
     const adubacoes = data.adubacoes ?? [];
@@ -387,277 +314,8 @@ export function Dashboard({ allowedModules, onNavigate, onOpenRecord }: Props) {
     };
   }, [data]);
 
-  const maxProducao = Math.max(...summary.producaoPorFazenda.map((item) => item.value), 0);
-  const maxConsumo = Math.max(...summary.consumoPorVeiculo.map((item) => item.value), 0);
-  const maxWeekly = Math.max(...summary.weeklyBars.map((item) => item.value), 1);
-  const tankPercent = summary.capacidadeTanques ? (summary.saldoTanques / summary.capacidadeTanques) * 100 : 0;
   const allowedKeys = useMemo(() => new Set(allowedModules.map((module) => module.key)), [allowedModules]);
-  const visiblePendingRows = pendingView === "recentes" ? summary.pendingRows.slice(0, 2) : summary.pendingRows;
-
-  const statCards: StatCard[] = [
-    {
-      detail: `${summary.litrosCafe.toLocaleString("pt-BR")} litros`,
-      icon: <Sprout size={18} />,
-      label: "Colheita",
-      target: "colheitas",
-      tone: "cream",
-      value: `${summary.sacas.toLocaleString("pt-BR")} sc`
-    },
-    {
-      detail: `${toCurrency(summary.gastosManutencoesMes)} em manutenção`,
-      icon: <Banknote size={18} />,
-      label: "Gastos pagos",
-      target: "saidas",
-      tone: "mint",
-      value: toCurrency(summary.gastosPagosMes)
-    },
-    {
-      detail: `${summary.consumoSemanal.toLocaleString("pt-BR")} L na semana`,
-      icon: <Fuel size={18} />,
-      label: "Combustível",
-      target: "combustivel",
-      tone: "lavender",
-      value: `${summary.saldoTanques.toLocaleString("pt-BR")} L`
-    },
-    {
-      detail: `${summary.manutencoesTotal} manutenções cadastradas`,
-      icon: <Tractor size={18} />,
-      label: "Frota",
-      target: "veiculos",
-      tone: "aqua",
-      value: summary.veiculosAtivos.toLocaleString("pt-BR")
-    }
-  ];
-
-  const operations: OperationCard[] = [
-    { icon: <Droplets size={22} />, label: "Tanque", tone: "purple", value: `${tankPercent.toFixed(0)}%` },
-    { icon: <Sprout size={22} />, label: "Adubação", tone: "yellow", value: String(summary.adubacoesMes) },
-    { icon: <AlertTriangle size={22} />, label: "Vencidas", tone: "blue", value: String(summary.vencidas) },
-    { icon: <Wrench size={22} />, label: "Manutenção", tone: "green", value: String(summary.manutencoesMes) },
-    { icon: <Fuel size={22} />, label: "Consumo", tone: "violet", value: `${summary.consumoSemanal.toLocaleString("pt-BR")} L` }
-  ];
-
-  if (loading) return <section className="dashboard-panel">Carregando painel...</section>;
-
-  return (
-    <section className="dashboard dashboard-reference">
-      <div className="dashboard-notifications" ref={notificationsRef}>
-        <button
-          aria-expanded={notificationsOpen}
-          aria-label={`${summary.notifications.length} notificações financeiras`}
-          className="dashboard-notification-trigger"
-          onClick={() => setNotificationsOpen((current) => !current)}
-          type="button"
-        >
-          <Bell size={20} />
-          <span>{summary.notifications.length}</span>
-        </button>
-
-        {notificationsOpen ? (
-          <section className="dashboard-notification-popover" aria-label="Notificações financeiras">
-            <header>
-              <div>
-                <h2>Pendências</h2>
-                <p>Vencidas e com vencimento hoje</p>
-              </div>
-              <strong>{summary.notifications.length}</strong>
-            </header>
-
-            {summary.notifications.length ? (
-              <div className="dashboard-notification-list">
-                {summary.notifications.slice(0, 5).map((notification) => (
-                  <button
-                    className={`dashboard-notification-item ${notification.overdue ? "overdue" : ""}`}
-                    key={String(notification.record.id)}
-                    onClick={() => onOpenRecord("saidas", notification.record)}
-                    type="button"
-                  >
-                    <span className="dashboard-notification-icon">
-                      {notification.overdue ? <AlertTriangle size={18} /> : <CalendarClock size={18} />}
-                    </span>
-                    <span>
-                      <strong>{notification.title}</strong>
-                      <small>
-                        {notification.overdue ? "Vencida" : "Vence hoje"} · {notification.date}
-                      </small>
-                    </span>
-                    <strong>{notification.value}</strong>
-                    <ChevronRight size={18} />
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="dashboard-notification-empty">Nenhuma pendência para hoje.</p>
-            )}
-          </section>
-        ) : null}
-      </div>
-
-      <section className="reference-top-grid">
-        <div className="reference-stat-grid">
-          {statCards.map((card) => (
-            <article className={`reference-stat-card ${card.tone}`} key={card.label}>
-              <button
-                className="reference-card-action"
-                type="button"
-                aria-label={`Abrir ${card.label}`}
-                disabled={!allowedKeys.has(card.target)}
-                onClick={() => onNavigate(card.target)}
-              >
-                <ArrowUpRight size={15} />
-              </button>
-              <div className="reference-stat-icon">{card.icon}</div>
-              <span>{card.label}</span>
-              <strong>{card.value}</strong>
-              <small>{card.detail}</small>
-            </article>
-          ))}
-        </div>
-
-        <article className="reference-chart-card">
-          <header>
-            <div>
-              <h3>Consumo</h3>
-              <strong>{summary.consumoSemanal.toLocaleString("pt-BR")} L</strong>
-            </div>
-            <span>7 dias</span>
-          </header>
-          <div className="reference-chart">
-            <div className="reference-chart-axis">
-              <span>{Math.ceil(maxWeekly).toLocaleString("pt-BR")} L</span>
-              <span>{Math.ceil(maxWeekly / 2).toLocaleString("pt-BR")} L</span>
-              <span>0 L</span>
-            </div>
-            <div className="reference-bars">
-              {summary.weeklyBars.map((bar) => (
-                <div className="reference-bar-item" key={bar.dateLabel} data-tooltip={bar.tooltip} title={bar.tooltip}>
-                  <span
-                    className={bar.isToday ? "hatched" : ""}
-                    style={{ height: `${percentage(bar.value, maxWeekly)}%` }}
-                  />
-                  <small>{bar.label}</small>
-                </div>
-              ))}
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <section className="reference-bottom-grid">
-        <article className="reference-list-card">
-          <header>
-            <h3>Últimas colheitas</h3>
-            <span>•••</span>
-          </header>
-          <div className="reference-transaction-list">
-            {summary.ultimasColheitas.length ? (
-              summary.ultimasColheitas.map((item, index) => (
-                <div key={item.id}>
-                  <div className={`reference-list-icon tone-${index % 4}`}>
-                    <Sprout size={21} />
-                  </div>
-                  <div>
-                    <strong>{String(item.fazenda || item.talhao || "Fazenda")}</strong>
-                    <span>{formatValue(item.data_colheita)}</span>
-                  </div>
-                  <strong>{asNumber(item.quantidade_sacas).toLocaleString("pt-BR")} sc</strong>
-                </div>
-              ))
-            ) : (
-              <p>Nenhuma colheita lançada.</p>
-            )}
-          </div>
-        </article>
-
-        <div className="reference-right-stack">
-          <article className="reference-spending-card">
-            <header>
-              <h3>Operação</h3>
-              <span>•••</span>
-            </header>
-            <div className="reference-operation-row">
-              {operations.map((operation) => (
-                <div className={`reference-operation-card ${operation.tone}`} key={operation.label}>
-                  <span>{operation.icon}</span>
-                  <strong>{operation.label}</strong>
-                  <small>{operation.value}</small>
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <article className="reference-table-card">
-            <header>
-              <h3>Pendências</h3>
-              <div>
-                <button
-                  className={pendingView === "recentes" ? "active" : ""}
-                  type="button"
-                  onClick={() => setPendingView("recentes")}
-                >
-                  Recentes
-                </button>
-                <button
-                  className={pendingView === "todos" ? "active" : ""}
-                  type="button"
-                  onClick={() => setPendingView("todos")}
-                >
-                  Todos
-                </button>
-              </div>
-            </header>
-            <div className="reference-table">
-              <div>
-                <span>Nome</span>
-                <span>Status</span>
-                <span>Data</span>
-                <span>Valor</span>
-              </div>
-              {visiblePendingRows.length ? (
-                visiblePendingRows.map((item) => (
-                  <div key={item.id}>
-                    <strong>{item.name}</strong>
-                    <span className={`pill ${item.tone}`}>{item.status}</span>
-                    <span>{item.date}</span>
-                    <strong>{item.value}</strong>
-                  </div>
-                ))
-              ) : (
-                <div className="reference-table-empty">
-                  <strong>Nenhuma pendência.</strong>
-                </div>
-              )}
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section className="reference-progress-panel">
-        <article>
-          <h3>Produção por fazenda</h3>
-          <div className="reference-progress-list">
-            {summary.producaoPorFazenda.length ? (
-              summary.producaoPorFazenda.map((item) => (
-                <ProgressRow item={item} key={item.label} max={maxProducao} suffix=" sc" />
-              ))
-            ) : (
-              <p>Nenhuma colheita lançada.</p>
-            )}
-          </div>
-        </article>
-        <article>
-          <h3>Consumo por veículo</h3>
-          <div className="reference-progress-list">
-            {summary.consumoPorVeiculo.length ? (
-              summary.consumoPorVeiculo.map((item) => (
-                <ProgressRow item={item} key={item.label} max={maxConsumo} suffix=" L" />
-              ))
-            ) : (
-              <p>Nenhum abastecimento lançado.</p>
-            )}
-          </div>
-        </article>
-      </section>
-    </section>
-  );
+  if (loading) return <section className="farm-dashboard"><div className="farm-loading" role="status">Carregando painel…</div></section>;
+  if (error) return <section className="farm-dashboard"><div className="farm-loading" role="alert"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Tentar novamente</button></div></section>;
+  return <FarmOverview data={summary} allowedKeys={allowedKeys} onNavigate={onNavigate} onOpenRecord={onOpenRecord} />;
 }

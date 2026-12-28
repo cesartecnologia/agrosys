@@ -1,0 +1,90 @@
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root .agrosys-app {
+  --bg: #f5f7f5;
+  --panel: #ffffff;
+  --surface-soft: #f0f4f1;
+  --panel-soft: var(--surface-soft);
+  --text: #25352d;
+  --muted: #67766c;
+  --line: #e2e8e3;
+  --line-strong: #b8ccc0;
+  --accent: #34785a;
+  --accent-dark: #255e44;
+  --on-accent: #ffffff;
+  --focus: #9bc7af;
+  --chart-soft: #b5d1c0;
+  --positive: #3c7961;
+  --positive-soft: #edf5f0;
+  --warning-ink: #947035;
+  --warning-soft: #fbf4e7;
+  --danger: #a64440;
+  --shadow-color: #162f210c;
+  --header-bg: #fffffffa;
+  --backdrop: #0b1d1566;
+  --cover-bg: #204d39;
+  --cover-text: #bdd5c6;
+  --cover-text-strong: #f0f7f2;
+  --cover-line: #ffffff0a;
+  --shadow: 0 4px 20px var(--shadow-color);
+}
+:root[data-theme="dark"] .agrosys-app {
+  --bg: #111a16;
+  --panel: #18231d;
+  --surface-soft: #202e26;
+  --text: #e0e9e3;
+  --muted: #a0b0a6;
+  --line: #2c3a31;
+  --line-strong: #48614f;
+  --accent: #83baa0;
+  --accent-dark: #a7d0b9;
+  --on-accent: #11271c;
+  --focus: #59856c;
+  --chart-soft: #395b49;
+  --positive: #94c7aa;
+  --positive-soft: #203c2c;
+  --warning-ink: #d1b67d;
+  --warning-soft: #3a3020;
+  --danger: #e2a09a;
+  --shadow-color: #00000024;
+  --header-bg: #18231dfa;
+  --backdrop: #050d09aa;
+  --cover-bg: #122e20;
+  --cover-text: #a8c5b3;
+}
+.agrosys-app button { color: var(--on-accent); }
+.agrosys-app :is(.icon-button,.ghost-button,.appearance-button) { color: var(--text); }
+.agrosys-app :is(.icon-button,.ghost-button):hover { background: var(--surface-soft); }
+.agrosys-app :is(.record-card,button.fleet-card):hover { background: var(--panel); border-color: var(--line-strong); box-shadow: var(--shadow); }
+.agrosys-app :is(.table-wrap,.nfe-preview,.report-filter-summary,.report-metric,.empty-state) { background: var(--panel); color: var(--text); }
+.agrosys-app :is(.record-card-main,.detail-grid,.report-metric) strong { color: var(--text); }
+.agrosys-app .report-metric :is(span,small), .agrosys-app .report-filter-summary span { color: var(--muted); }
+.agrosys-app .alert { background: var(--warning-soft); border: 1px solid var(--line); color: var(--warning-ink); }
+.agrosys-app .form-message, .agrosys-app .danger { color: var(--danger); }
+.agrosys-app .pill.green, .agrosys-app .record-card-status.active { background: var(--positive-soft); color: var(--positive); }
+.agrosys-app .pill.yellow, .agrosys-app .fleet-badge.amber { background: var(--warning-soft); color: var(--warning-ink); }
+.agrosys-app .payment-button { background: var(--accent); color: var(--on-accent); }
+.agrosys-app .upload-box { border-color: var(--line-strong); color: var(--accent); }
+.agrosys-app .login-cover { background: var(--cover-bg); color: var(--cover-text-strong); }
+.agrosys-app .login-cover h2, .agrosys-app .login-wordmark { color: var(--cover-text-strong); }
+.agrosys-app .login-cover :is(p,em,.login-kicker,.login-feature-list span,.login-cover-footer) { color: var(--cover-text); }
+.agrosys-app .login-page { height: 100dvh; overflow-y: auto; }
+.agrosys-app .login-appearance { position: absolute; right: 26px; top: 24px; }
+.agrosys-app .workspace-header { background: var(--header-bg); }
+.agrosys-app .workspace-location strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agrosys-app .appearance-controls { align-items: center; display: flex; flex-shrink: 0; gap: 8px; }
+.agrosys-app .appearance-button { align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); display: inline-flex; font-size: 11px; font-weight: 500; gap: 8px; height: 39px; justify-content: center; min-height: 39px; min-width: 39px; padding: 9px 11px; }
+.agrosys-app .appearance-button:hover { background: var(--surface-soft); color: var(--text); }
+.agrosys-app .appearance-button[aria-pressed="true"] { border-color: var(--line-strong); color: var(--accent); }
+.agrosys-app .privacy-form-message { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); display: grid; gap: 14px; justify-items: start; padding: 24px; }
+.agrosys-app .privacy-form-message p { margin: 0; }
+@media (max-width: 700px) {
+  .agrosys-app .appearance-button > span { display: none; }
+  .agrosys-app .appearance-button { padding: 8px; }
+  .agrosys-app .workspace-location > span { display: none; }
+  .agrosys-app .workspace-location strong { font-size: 11px; }
+}
+@media print {
+  :root[data-theme] .agrosys-app { --bg: #fff; --panel: #fff; --surface-soft: #f5f5f5; --text: #222; --muted: #555; --line: #ddd; --accent: #34785a; }
+  .appearance-controls, .login-appearance { display: none; }
+}

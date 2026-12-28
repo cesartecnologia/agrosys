@@ -3323,6 +3323,332 @@ td {
   }
 }
 
+.sr-only {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.fleet-intro h2 {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 640;
+  margin: 6px 0;
+}
+
+.fleet-intro p,
+.history-heading p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.fleet-filter select {
+  background: #fff;
+  min-width: 160px;
+}
+
+.fleet-card-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+
+button.fleet-card {
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(29, 43, 24, 0.025);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  font-weight: 400;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+  text-align: left;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+button.fleet-card:hover {
+  background: #fcfefa;
+  border-color: #adc6a6;
+  box-shadow: 0 8px 24px rgba(29, 43, 24, 0.075);
+}
+
+.fleet-card:focus-visible,
+.vehicle-history summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.fleet-card-heading,
+.fleet-card-footer,
+.history-service header,
+.history-service footer,
+.history-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.fleet-card-icon {
+  align-items: center;
+  background: #eaf2e5;
+  border-radius: 14px;
+  color: #416845;
+  display: inline-flex;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+}
+
+.service-card .fleet-card-icon {
+  background: #eaf2f6;
+  color: #457487;
+}
+
+.fleet-badge {
+  background: #edf5e8;
+  border-radius: 999px;
+  color: #46683b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+
+.fleet-badge.neutral {
+  background: #f0f1ef;
+  color: #697068;
+}
+
+.fleet-badge.amber {
+  background: #fbf1df;
+  color: #86631f;
+}
+
+.fleet-card-identity {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.fleet-card-identity strong {
+  font-size: 1.08rem;
+  font-weight: 620;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fleet-card-type {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.fleet-plate {
+  color: #4e5b4b;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.fleet-description {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  display: -webkit-box;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.fleet-card-footer {
+  border-top: 1px solid #edf2ea;
+  color: var(--accent);
+  font-size: 0.77rem;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.fleet-card-footer > span,
+.history-date,
+.history-heading h4 {
+  align-items: center;
+  display: inline-flex;
+  gap: 7px;
+}
+
+.service-card .fleet-card-footer > span {
+  color: var(--muted);
+}
+
+.fleet-card-footer strong {
+  font-size: 0.94rem;
+  font-weight: 620;
+}
+
+.vehicle-history {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.history-heading h4,
+.vehicle-data-heading {
+  font-size: 1rem;
+  font-weight: 620;
+  margin: 0 0 6px;
+}
+
+.vehicle-data-heading {
+  border-top: 1px solid var(--line);
+  margin: 4px 0 0;
+  padding-top: 18px;
+}
+
+.history-summary {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.history-summary > div {
+  background: #f0f5eb;
+  border: 1px solid #e4ecdd;
+  border-radius: 12px;
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+}
+
+.history-summary > div:nth-child(2) { background: #edf4f6; border-color: #e0ebee; }
+.history-summary > div:nth-child(3) { background: #faf4e8; border-color: #efe7d8; }
+
+.history-summary span {
+  color: #5f6b5a;
+  font-size: 0.75rem;
+}
+
+.history-summary strong {
+  font-size: 1.05rem;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.maintenance-timeline {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.maintenance-timeline > li {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  padding-bottom: 16px;
+  position: relative;
+}
+
+.maintenance-timeline > li:not(:last-child)::before {
+  background: var(--line);
+  bottom: 0;
+  content: "";
+  left: 15px;
+  position: absolute;
+  top: 32px;
+  width: 2px;
+}
+
+.timeline-marker {
+  align-items: center;
+  background: #ecf3e7;
+  border-radius: 50%;
+  color: var(--accent);
+  display: flex;
+  height: 32px;
+  justify-content: center;
+}
+
+.history-service {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.history-date,
+.history-service footer > span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.history-service p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.history-service footer strong {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 620;
+}
+
+.history-service details {
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.history-service summary { color: var(--accent); cursor: pointer; }
+.history-service dl { display: grid; gap: 10px; margin-bottom: 0; }
+.history-service dt { color: var(--muted); margin-bottom: 4px; }
+.history-service dd { line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+
+.history-state {
+  align-items: center;
+  background: #f7f9f4;
+  border: 1px dashed #d9e5d1;
+  border-radius: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  font-size: 0.88rem;
+  gap: 10px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 24px 18px;
+  text-align: center;
+}
+
+.history-state p { margin: 0; }
+.history-pagination { font-size: 0.82rem; }
+
+@media (max-width: 600px) {
+  .history-summary { grid-template-columns: 1fr; }
+  .history-summary > div { align-items: center; grid-template-columns: 1fr 1fr; }
+  .history-summary strong { text-align: right; }
+  .fleet-filter, .fleet-filter select { width: 100%; }
+  .maintenance-timeline > li { gap: 8px; grid-template-columns: 28px minmax(0, 1fr); }
+  .timeline-marker { height: 28px; }
+  .maintenance-timeline > li:not(:last-child)::before { left: 13px; top: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.fleet-card { transition: none; }
+}
+
 @media print {
   body {
     background: #fff;

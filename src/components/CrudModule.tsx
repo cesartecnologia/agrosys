@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  ArrowUpRight,
+  ArrowLeft,
   Bike,
   BriefcaseBusiness,
   Car,
@@ -31,6 +33,7 @@ import {
   createRecord,
   createRecordWithTankDeltas,
   invalidateCollection,
+  getRecord,
   listRecords,
   removeRecord,
   removeRecordWithTankDeltas,
@@ -39,15 +42,26 @@ import {
   type TankBalanceDelta
 } from "@/lib/firestore-service";
 import { deleteField } from "firebase/firestore";
-import { formatChoiceLabel, formatPhoneValue, formatValue, normalizeSearch, parseDateValue } from "@/lib/format";
+import { formatChoiceLabel, formatPhoneValue, formatValue, normalizeSearch, parseDateValue, toCurrency } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import type { AppRecord, ModuleConfig, ModuleKey } from "@/types/domain";
 import { RecordForm } from "@/components/RecordForm";
 import { useAuth } from "@/components/AuthProvider";
+import { FleetCards } from "@/components/FleetCards";
+import { VehicleMaintenanceHistory } from "@/components/VehicleMaintenanceHistory";
+import { SensitiveValue } from "@/components/PreferencesProvider";
+import { isPrivateField } from "@/lib/privacy";
+import { userMessage } from "@/lib/user-message";
 
 type Props = {
   activeKey?: ModuleKey;
   initialViewing?: AppRecord | null;
+  recordId?: string;
+  initialCreating?: boolean;
+  initialValues?: AppRecord;
+  onCreate?: () => void;
+  onOpenRecord?: (record: AppRecord) => void;
+  onBack?: () => void;
   module: ModuleConfig;
   onNavigate?: (key: ModuleKey) => void;
   relatedModules?: ModuleConfig[];
@@ -215,6 +229,7 @@ function recordTitleField(record: AppRecord, module: ModuleConfig) {
 }
 
 function recordSubtitle(record: AppRecord, module: ModuleConfig, displayValue: (field: string, value: unknown) => string) {
+  if (module.key === "manutencoes") return displayValue("veiculo_id", record.veiculo_id);
   if (module.key === "veiculos") {
     const plate = vehiclePlate(record);
     return plate ? `Placa: ${plate}` : "";
@@ -377,16 +392,17 @@ function assertTankDeltas(
   }
 }
 
-export function CrudModule({ activeKey, initialViewing, module, onNavigate, relatedModules = [] }: Props) {
+export function CrudModule({ activeKey, initialViewing, recordId, initialCreating = false, initialValues, module, onNavigate, onCreate, onOpenRecord, onBack, relatedModules = [] }: Props) {
   const { createUser } = useAuth();
   const [records, setRecords] = useState<AppRecord[]>([]);
   const [query, setQuery] = useState("");
+  const [fleetFilter, setFleetFilter] = useState("todos");
   const [page, setPage] = useState(1);
   const [financialStatusFilter, setFinancialStatusFilter] = useState<FinancialStatusFilter>("todos");
   const [editing, setEditing] = useState<AppRecord | null>(null);
   const [viewing, setViewing] = useState<AppRecord | null>(initialViewing ?? null);
   const [pendingDelete, setPendingDelete] = useState<AppRecord | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
+  const [isCreating, setIsCreating] = useState(initialCreating);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -426,20 +442,42 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
     try {
       setRecords(await listRecords(module.collection, 500, { force }));
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Não foi possível carregar os dados.");
+      setError(userMessage(loadError, "Não foi possível carregar os dados."));
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
+    if (recordId || initialCreating) return;
     const timer = window.setTimeout(() => {
       void refresh();
     }, 0);
 
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [module.key]);
+  }, [module.key, recordId, initialCreating]);
+
+  useEffect(() => {
+    if (!recordId || !module.collection) return;
+    let active = true;
+    const collectionName = module.collection;
+    async function loadDetail() {
+      setLoading(true);
+      setError("");
+      try {
+        const record = await getRecord(collectionName, recordId!);
+        if (active) {
+          setViewing(record);
+          if (!record) setError("Registro não encontrado.");
+        }
+      } catch {
+        if (active) setError("Não foi possível carregar o registro. Verifique seu acesso e tente novamente.");
+      } finally { if (active) setLoading(false); }
+    }
+    void loadDetail();
+    return () => { active = false; };
+  }, [module.collection, recordId]);
 
   useEffect(() => {
     if (!hasVehicleReferences) return;
@@ -559,6 +597,7 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
 
   const displayValue = useCallback(
     (field: string, value: unknown) => {
+      if (field === "custo_total" && value != null && value !== "" && Number.isFinite(Number(value))) return toCurrency(Number(value));
       if (field === "veiculo_id") {
         const key = String(value ?? "").trim();
         return vehicleLabels[key] ?? key;
@@ -593,11 +632,14 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
 
   const filtered = useMemo(() => {
     const normalized = normalizeSearch(query);
+    const fleetRecords = ["veiculos", "manutencoes"].includes(module.key) && fleetFilter !== "todos"
+      ? records.filter((record) => record[module.key === "veiculos" ? "status" : "tipo"] === fleetFilter)
+      : records;
     const scopedRecords = module.fixedValues
-      ? records.filter((record) =>
+      ? fleetRecords.filter((record) =>
           Object.entries(module.fixedValues ?? {}).every(([field, value]) => String(record[field] ?? "") === value)
         )
-      : records;
+      : fleetRecords;
     const searchedRecords = normalized
       ? scopedRecords.filter((record) =>
           module.searchFields.some((field) => normalizeSearch(displayValue(field, record[field])).includes(normalized))
@@ -624,7 +666,7 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
       const dateDifference = recordDateTime(right, module) - recordDateTime(left, module);
       return dateDifference || String(right.id ?? "").localeCompare(String(left.id ?? ""));
     });
-  }, [displayValue, financialStatusFilter, module, query, records]);
+  }, [displayValue, financialStatusFilter, fleetFilter, module, query, records]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginatedRecords = useMemo(
@@ -704,11 +746,12 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
       }
     }
     setEditing(null);
-    setViewing(null);
+    setViewing(recordId && module.collection ? await getRecord(module.collection, recordId) : null);
     setIsCreating(false);
     if (module.collection === "empresas") window.dispatchEvent(new Event("empresa-updated"));
-    await refresh(true);
+    if (!recordId && !initialCreating) await refresh(true);
     notify({ message: editing?.id ? "Registro atualizado." : "Registro salvo.", tone: "success" });
+    if (initialCreating) onBack?.();
   }
 
   async function confirmRemove() {
@@ -726,10 +769,11 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
       setPendingDelete(null);
       setViewing(null);
       if (module.collection === "empresas") window.dispatchEvent(new Event("empresa-updated"));
-      await refresh(true);
+      if (!recordId) await refresh(true);
       notify({ message: "Registro excluído.", tone: "success" });
+      if (recordId) onBack?.();
     } catch (removeError) {
-      const message = removeError instanceof Error ? removeError.message : "Não foi possível remover este registro.";
+      const message = userMessage(removeError, "Não foi possível remover este registro.");
       setActionError(message);
       notify({ message, tone: "error" });
     }
@@ -746,11 +790,12 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
         data_compensacao: todayInputValue()
       });
       setViewing(null);
-      await refresh(true);
+      if (!recordId) await refresh(true);
       notify({ message: "Cheque compensado.", tone: "success" });
+      if (recordId) onBack?.();
     } catch (compensationError) {
       const message =
-        compensationError instanceof Error ? compensationError.message : "Não foi possível compensar este cheque.";
+        userMessage(compensationError, "Não foi possível compensar este cheque.");
       setActionError(message);
       notify({ message, tone: "error" });
     } finally {
@@ -767,14 +812,22 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
   const detailFields = useMemo(() => displayableFields(module), [module]);
 
   function closeForm() {
+    if (editing && recordId) setViewing(editing);
     setEditing(null);
     setIsCreating(false);
+    if (initialCreating) onBack?.();
   }
 
   function closeDetail() {
     setActionError("");
     setPendingDelete(null);
     setViewing(null);
+    if (recordId) onBack?.();
+  }
+
+  function openDetail(record: AppRecord) {
+    if (onOpenRecord) onOpenRecord(record);
+    else setViewing(record);
   }
 
   function closeDeleteConfirmation() {
@@ -782,46 +835,31 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
   }
 
   useEffect(() => {
-    if (!showForm && !viewing && !pendingDelete) return;
+    if (!pendingDelete) return;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       if (pendingDelete) closeDeleteConfirmation();
-      else if (showForm) closeForm();
-      else closeDetail();
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [pendingDelete, showForm, viewing]);
+  }, [pendingDelete]);
 
   return (
-    <section className="module-content">
+    <section className={`module-content module-${module.key}`}>
       {showForm && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeForm();
-          }}
-        >
-          <section className="modal-panel" role="dialog" aria-modal="true" aria-labelledby="record-form-title">
-            <header className="modal-header">
+        <div className="record-page-wrapper">
+          <button type="button" className="back-link" onClick={closeForm}><ArrowLeft size={16} />Voltar</button>
+          <section className="record-detail-page" aria-labelledby="record-form-title">
+            <header className="record-page-header">
               <div>
-                <h3 id="record-form-title">{moduleTitle}</h3>
+                <span className="eyebrow">{editing ? "Editar registro" : "Novo registro"}</span><h1 id="record-form-title">{moduleTitle}</h1>
               </div>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={closeForm}
-                title="Fechar"
-              >
-                <X size={18} />
-              </button>
             </header>
             <RecordForm
               module={module}
-              initial={editing}
+              initial={editing ?? initialValues}
               onSubmit={handleSubmit}
               onCancel={closeForm}
             />
@@ -830,24 +868,18 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
       )}
 
       {viewing ? (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeDetail();
-          }}
-        >
-          <section className="modal-panel detail-panel" role="dialog" aria-modal="true" aria-labelledby="record-detail-title">
-            <header className="modal-header">
+        <div className="record-page-wrapper">
+          <button type="button" className="back-link" onClick={closeDetail}><ArrowLeft size={16} />{module.key === "manutencoes" ? "Voltar às manutenções" : "Voltar à lista"}</button>
+          <section className="record-detail-page" aria-labelledby="record-detail-title">
+            <header className="record-page-header">
               <div>
-                <h3 id="record-detail-title">{recordTitle(viewing, module, displayValue)}</h3>
-                {recordSubtitle(viewing, module, displayValue) ? <span>{recordSubtitle(viewing, module, displayValue)}</span> : null}
+                <span className="eyebrow">{module.title}</span><h1 id="record-detail-title">{module.key === "manutencoes" ? `Manutenção · ${displayValue("data_manutencao", viewing.data_manutencao)}` : recordTitle(viewing, module, displayValue)}</h1>
+                {recordSubtitle(viewing, module, displayValue) ? <span>{recordSubtitleFields(viewing, module).some(isPrivateField) ? <SensitiveValue>{recordSubtitle(viewing, module, displayValue)}</SensitiveValue> : recordSubtitle(viewing, module, displayValue)}</span> : null}
               </div>
-              <button type="button" className="icon-button" onClick={closeDetail} title="Fechar">
-                <X size={18} />
-              </button>
             </header>
 
+            {module.key === "veiculos" ? <VehicleMaintenanceHistory key={String(viewing.id)} vehicle={viewing} /> : null}
+            {module.key === "veiculos" ? <h4 className="vehicle-data-heading">Dados do veículo</h4> : null}
             <div className="detail-grid">
               {detailFields
                 .filter(
@@ -878,7 +910,7 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
                 .map((field) => (
                 <div className={field.type === "textarea" || field.type === "parts" || field.type === "tags" ? "span-2" : ""} key={field.name}>
                   <span>{field.label}</span>
-                  <strong>{displayValue(field.name, viewing[field.name])}</strong>
+                  <strong>{isPrivateField(field.name) ? <SensitiveValue>{displayValue(field.name, viewing[field.name])}</SensitiveValue> : displayValue(field.name, viewing[field.name])}</strong>
                 </div>
                 ))}
             </div>
@@ -966,6 +998,7 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
         </div>
       ) : null}
 
+      {!showForm && !viewing && (recordId ? <><button type="button" className="back-link" onClick={closeDetail}><ArrowLeft size={16} />Voltar</button><div className="empty-state" role={error ? "alert" : "status"}>{error || "Carregando registro…"}</div></> : <>
       {relatedModules.length > 1 && onNavigate ? (
         <div className="module-subnav" aria-label="Áreas de combustível">
           {relatedModules.map((item) => (
@@ -981,6 +1014,7 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
         </div>
       ) : null}
 
+      <div className="module-intro"><div><span className="eyebrow">{module.group}</span><h1>{module.title}</h1><p>{module.key === "veiculos" ? "Sua frota organizada. Selecione um veículo para consultar as manutenções." : module.description}</p></div><span className="module-record-count">{loading ? "Carregando" : `${filtered.length} ${filtered.length === 1 ? "registro" : "registros"}`}</span></div>
       <div className="toolbar">
         <label className="search-box">
           <Search size={18} />
@@ -991,9 +1025,19 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
               setPage(1);
             }}
             placeholder="Pesquisar"
+            aria-label={module.key === "veiculos" ? "Pesquisar por placa, modelo, marca ou tipo" : module.key === "manutencoes" ? "Pesquisar veículo ou manutenção" : "Pesquisar registros"}
           />
         </label>
         <div className="row-actions">
+          {["veiculos", "manutencoes"].includes(module.key) ? (
+            <label className="fleet-filter">
+              <span className="sr-only">{module.key === "veiculos" ? "Filtrar status" : "Filtrar tipo de manutenção"}</span>
+              <select value={fleetFilter} onChange={(event) => { setFleetFilter(event.target.value); setPage(1); }}>
+                <option value="todos">{module.key === "veiculos" ? "Todos os status" : "Todos os serviços"}</option>
+                {(module.key === "veiculos" ? ["ativo", "inativo"] : ["preventiva", "corretiva"]).map((value) => <option key={value} value={value}>{formatChoiceLabel(value)}</option>)}
+              </select>
+            </label>
+          ) : null}
           {module.key === "saidas" ? (
             <div className="financial-status-filter" aria-label="Filtrar saídas por status">
               <button
@@ -1022,9 +1066,9 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
               </button>
             </div>
           ) : null}
-          <button onClick={() => setIsCreating(true)}>
+          <button onClick={() => onCreate ? onCreate() : setIsCreating(true)}>
             <Plus size={18} />
-            Novo
+            {module.key === "veiculos" ? "Novo veículo" : module.key === "manutencoes" ? "Nova manutenção" : "Novo"}
           </button>
           <button className="icon-button" onClick={() => refresh(true)} title="Atualizar">
             <RefreshCw size={18} />
@@ -1036,6 +1080,8 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
 
       {loading ? (
         <div className="empty-state">Carregando...</div>
+      ) : filtered.length && ["veiculos", "manutencoes"].includes(module.key) ? (
+        <FleetCards records={paginatedRecords} maintenance={module.key === "manutencoes"} displayVehicle={(value) => displayValue("veiculo_id", value)} onOpen={openDetail} />
       ) : filtered.length ? (
         <div className="record-card-grid">
           {paginatedRecords.map((record) => {
@@ -1061,19 +1107,19 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
             ]);
             const cardFields = module.listFields
               .filter((field) => !hiddenCardFields.has(field) && displayValue(field, record[field]) !== "-")
-              .slice(0, 4);
+              .slice(0, 2);
 
             return (
               <article
-                className={`record-card${isEmployeeCard ? " employee-card" : ""}`}
+                className={`record-card${isEmployeeCard ? " employee-card" : ""} category-${module.group.toLowerCase()}`}
                 key={record.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => setViewing(record)}
+                onClick={() => openDetail(record)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    setViewing(record);
+                    openDetail(record);
                   }
                 }}
               >
@@ -1127,7 +1173,7 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
                     <>
                       {kicker ? <span>{kicker}</span> : null}
                       <strong>{title}</strong>
-                      <small>{subtitle || "Clique para ver detalhes"}</small>
+                      <small>{recordSubtitleFields(record, module).some(isPrivateField) ? <SensitiveValue>{subtitle || "Clique para ver detalhes"}</SensitiveValue> : subtitle || "Clique para ver detalhes"}</small>
                     </>
                   )}
                 </div>
@@ -1136,11 +1182,12 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
                     {cardFields.map((field) => (
                       <div key={field}>
                         <span>{fieldLabels[field] ?? field}</span>
-                        <strong>{displayValue(field, record[field])}</strong>
+                        <strong>{isPrivateField(field) ? <SensitiveValue>{displayValue(field, record[field])}</SensitiveValue> : displayValue(field, record[field])}</strong>
                       </div>
                     ))}
                   </div>
                 ) : null}
+                <div className="record-card-footer"><span>Ver detalhes</span><ArrowUpRight size={16} aria-hidden="true" /></div>
               </article>
             );
           })}
@@ -1188,6 +1235,7 @@ export function CrudModule({ activeKey, initialViewing, module, onNavigate, rela
           </div>
         </nav>
       ) : null}
+      </>)}
     </section>
   );
 }

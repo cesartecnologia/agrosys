@@ -3,6 +3,7 @@ import { Timestamp } from "firebase/firestore";
 export function formatChoiceLabel(value: unknown) {
   const raw = String(value ?? "").trim();
   const labels: Record<string, string> = {
+    admin: "Administrador",
     combustivel: "Combustível",
     cartao_credito: "Cartão de crédito",
     cartao_debito: "Cartão de débito",
@@ -48,9 +49,10 @@ export function formatDateValue(value: unknown) {
   return date ? date.toLocaleDateString("pt-BR") : "";
 }
 
-export function formatValue(value: unknown) {
+export function formatValue(value: unknown): string {
   if (value == null || value === "") return "-";
   if (value instanceof Timestamp) return formatDateValue(value);
+  if (value instanceof Date) return formatDateValue(value);
   if (typeof value === "number") return value.toLocaleString("pt-BR");
   if (Array.isArray(value)) {
     return value
@@ -60,14 +62,16 @@ export function formatValue(value: unknown) {
           const nome = String(record.nome ?? record.peca ?? "").trim();
           const valor = Number(record.valor ?? 0);
           if (nome && Number.isFinite(valor) && valor > 0) return `${nome} (${toCurrency(valor)})`;
-          return nome || JSON.stringify(record);
+          return nome || formatValue(record);
         }
 
         return String(item);
       })
       .join(", ");
   }
-  if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "object") return Object.values(value)
+    .filter((item) => item != null && item !== "" && typeof item !== "function")
+    .map((item) => formatValue(item)).join(" · ") || "-";
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value.trim())) {
     return formatDateValue(value) || value;
   }

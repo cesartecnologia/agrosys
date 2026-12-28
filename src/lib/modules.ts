@@ -59,7 +59,7 @@ export const modules: ModuleConfig[] = [
       { name: "email", label: "E-mail", type: "email", required: true },
       { name: "password", label: "Senha temporária", type: "text" },
       { name: "role", label: "Perfil", type: "select", required: true, options: ["admin", "operador", "financeiro"] },
-      { name: "fazenda_id", label: "Fazenda ID", type: "text" }
+      { name: "fazenda_id", label: "Fazenda", type: "text" }
     ]
   },
   {

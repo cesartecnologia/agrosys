@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  getDoc,
   increment,
   limit,
   query,
@@ -169,4 +170,28 @@ export async function findFirstByField(collectionName: string, field: string, va
   const snapshot = await getDocs(query(collection(db, collectionName), where(field, "==", value), limit(1)));
   const first = snapshot.docs[0];
   return first ? ({ id: first.id, ...first.data() } as AppRecord) : null;
+}
+
+export async function listVehicleMaintenance(vehicleId: string, plate: string): Promise<AppRecord[]> {
+  // Current forms save the plate; older records may reference the document ID.
+  const references = [...new Set([vehicleId, plate].filter(Boolean))];
+  if (!references.length) return [];
+  const snapshot = await getDocs(query(collection(db, "manutencoes"), where("veiculo_id", "in", references)));
+  return snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
+}
+
+export async function getRecord(collectionName: string, id: string): Promise<AppRecord | null> {
+  const snapshot = await getDoc(doc(db, collectionName, id));
+  return snapshot.exists() ? { ...snapshot.data(), id: snapshot.id } : null;
+}
+
+export async function listMaintenanceFleet() {
+  const [vehicles, services] = await Promise.all([
+    getDocs(collection(db, "veiculos")),
+    getDocs(collection(db, "manutencoes"))
+  ]);
+  return {
+    vehicles: vehicles.docs.map((item) => ({ ...item.data(), id: item.id })) as AppRecord[],
+    services: services.docs.map((item) => ({ ...item.data(), id: item.id })) as AppRecord[]
+  };
 }

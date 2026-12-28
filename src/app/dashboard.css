@@ -1,0 +1,113 @@
+.agrosys-app .farm-dashboard {
+  display: grid;
+  gap: 24px;
+  margin: 0 auto;
+  max-width: 1660px;
+  min-width: 0;
+  padding: 32px;
+  width: 100%;
+}
+.farm-heading { align-items: center; display: flex; gap: 20px; justify-content: space-between; }
+.farm-heading h1 { font-size: clamp(24px,2.2vw,30px); font-weight: 600; line-height: 1.25; margin: 0 0 7px; }
+.farm-heading p { color: var(--muted); font-size: 13px; margin: 0; }
+.farm-metrics { display: grid; gap: 20px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.farm-metric { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; display: grid; gap: 16px; grid-template-rows: 24px 1fr 24px; min-height: 166px; min-width: 0; padding: 22px 24px; }
+.farm-metric header, .farm-metric footer { align-items: center; display: flex; gap: 12px; justify-content: space-between; min-width: 0; }
+.farm-metric header { color: var(--muted); font-size: 13px; }
+.farm-metric header svg { color: var(--accent); flex-shrink: 0; }
+.farm-metric-value { align-self: center; color: var(--text); font-size: clamp(22px,2.25vw,32px); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.045em; line-height: 1.25; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.farm-metric-value small { color: var(--muted); font-size: 14px; font-weight: 450; letter-spacing: 0; }
+.farm-metric footer { color: var(--muted); font-size: 11px; }
+.farm-metric footer > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agrosys-app .farm-metric footer button { background: transparent; border: 0; color: var(--accent); flex: 0 0 24px; height: 24px; justify-content: center; min-height: 24px; padding: 3px; }
+.farm-panel-grid { align-items: stretch; display: grid; gap: 20px; grid-auto-rows: 354px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.farm-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 22px; min-height: 0; min-width: 0; padding: 24px; }
+.farm-panel-heading { align-items: start; display: flex; flex: 0 0 45px; gap: 16px; justify-content: space-between; min-width: 0; }
+.farm-panel-heading h2 { color: var(--text); font-size: 15px; font-weight: 550; letter-spacing: -.025em; line-height: 1.4; margin: 0 0 5px; }
+.farm-panel-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+.farm-panel-heading > strong { color: var(--text); font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 550; letter-spacing: -.035em; text-align: right; white-space: nowrap; }
+.farm-panel-heading > strong small { color: var(--muted); font-size: 12px; font-weight: 450; }
+.farm-panel-heading > svg { color: var(--accent); margin-top: 3px; }
+.farm-panel-footer { align-items: center; border-top: 1px solid var(--line); color: var(--muted); display: flex; flex: 0 0 33px; font-size: 10px; gap: 8px; justify-content: space-between; margin-top: auto; padding-top: 14px; }
+.agrosys-app .text-action { background: transparent; border: 0; border-radius: 4px; color: var(--accent); font-size: 11px; font-weight: 550; gap: 6px; min-height: 22px; padding: 0; text-decoration: none; }
+.agrosys-app .text-action:hover { background: transparent; color: var(--accent-dark); }
+.farm-consumption-chart { display: grid; flex: 1; gap: 14px; grid-template-columns: 42px minmax(0,1fr); min-height: 0; }
+.farm-chart-scale { color: var(--muted); display: flex; flex-direction: column; font-size: 9px; justify-content: space-between; padding-bottom: 25px; text-align: right; }
+.farm-chart-bars { background: repeating-linear-gradient(to top,transparent 0,transparent calc(50% - 1px),var(--line) 50%); display: grid; gap: 14px; grid-template-columns: repeat(7,minmax(0,1fr)); min-height: 0; padding-top: 4px; }
+.farm-chart-day { display: grid; gap: 11px; grid-template-rows: minmax(0,1fr) 15px; min-width: 0; text-align: center; }
+.farm-chart-column { align-items: end; border-bottom: 1px solid var(--line); display: flex; justify-content: center; min-height: 0; }
+.farm-chart-column > span { background: var(--chart-soft); border-radius: 5px 5px 0 0; display: block; max-width: 32px; min-height: 2px; width: 100%; }
+.farm-chart-column > span.today { background: var(--accent); }
+.farm-chart-day > span { color: var(--muted); font-size: 10px; }
+.farm-production-chart { display: grid; flex: 1; gap: 15px; grid-auto-rows: min-content; min-height: 0; overflow: auto; padding-right: 3px; }
+.farm-production-row { display: grid; gap: 8px; min-width: 0; }
+.farm-production-row > div:first-child { align-items: center; color: var(--muted); display: flex; font-size: 11px; gap: 15px; justify-content: space-between; }
+.farm-production-row > div:first-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.farm-production-row strong { color: var(--text); flex-shrink: 0; font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.farm-production-track { background: var(--surface-soft); border-radius: 5px; height: 7px; overflow: hidden; }
+.farm-production-track span { background: var(--chart-soft); border-radius: inherit; display: block; height: 100%; }
+.farm-production-row:first-child .farm-production-track span { background: var(--accent); }
+.farm-fuel-content { align-items: center; display: flex; flex: 1; gap: clamp(22px,4vw,60px); justify-content: center; min-height: 0; }
+.fuel-ring { align-items: center; border-radius: 50%; display: flex; flex: 0 0 145px; height: 145px; justify-content: center; }
+.fuel-ring > div { align-items: center; background: var(--panel); border-radius: 50%; display: flex; flex-direction: column; height: 124px; justify-content: center; width: 124px; }
+.fuel-ring strong { color: var(--text); font-size: 27px; font-variant-numeric: tabular-nums; font-weight: 550; letter-spacing: -.04em; }
+.fuel-ring > div > span { color: var(--muted); font-size: 10px; margin-top: 2px; }
+.fuel-figures { display: grid; gap: 21px; min-width: 0; }
+.fuel-figures > div { display: grid; gap: 5px; }
+.fuel-figures > div > span { color: var(--muted); font-size: 11px; }
+.fuel-figures strong { color: var(--text); font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 550; overflow-wrap: anywhere; }
+.farm-commitments { flex: 1; min-height: 0; overflow: auto; }
+.farm-commitment { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 12px; justify-content: space-between; padding: 12px 0; }
+.farm-commitment:first-child { padding-top: 0; }
+.farm-commitment:last-child { border-bottom: 0; }
+.farm-commitment > div { display: grid; gap: 6px; min-width: 0; }
+.farm-commitment > div > strong { color: var(--text); font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.farm-commitment > div > span { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: 10px; gap: 10px; }
+.farm-commitment > strong { color: var(--text); flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 550; }
+.commitment-status { color: var(--muted); }
+.commitment-status.overdue { color: var(--warning-ink); }
+.farm-panel-empty, .chart-private { align-items: center; color: var(--muted); display: flex; flex: 1; flex-direction: column; gap: 10px; justify-content: center; min-height: 0; }
+.farm-panel-empty p, .chart-private p { font-size: 12px; margin: 0; }
+.chart-private > span { color: var(--muted); font-size: 27px; letter-spacing: 5px; }
+.hidden-value { display: inline-block; font-family: inherit; letter-spacing: .14em; white-space: nowrap; }
+.farm-notifications { position: relative; }
+.notification-button { position: relative; }
+.notification-dot { background: var(--accent); border: 2px solid var(--panel); border-radius: 50%; height: 9px; position: absolute; right: 7px; top: 7px; width: 9px; }
+.farm-notification-menu { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 45px var(--shadow-color); padding: 18px; position: absolute; right: 0; top: 51px; width: min(390px,calc(100vw - 32px)); z-index: 25; }
+.farm-notification-menu > header { align-items: center; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding-bottom: 12px; }
+.farm-notification-menu h2 { font-size: 14px; margin: 0; }
+.farm-notification-menu > header > span, .farm-notification-menu > p { color: var(--muted); font-size: 11px; }
+.agrosys-app .farm-notification-menu > button { background: transparent; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--text); display: flex; gap: 14px; justify-content: space-between; padding: 13px 0; text-align: left; width: 100%; }
+.farm-notification-menu > button > span { display: grid; gap: 5px; min-width: 0; }
+.farm-notification-menu strong { font-size: 12px; font-weight: 500; }
+.farm-notification-menu > button > span strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.farm-notification-menu small { color: var(--muted); font-size: 10px; }
+.farm-loading { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; color: var(--muted); padding: 42px; text-align: center; }
+@media (max-width: 1200px) {
+  .agrosys-app .farm-dashboard { gap: 20px; padding: 24px; }
+  .farm-panel { padding: 20px; }
+  .farm-fuel-content { gap: 20px; }
+  .fuel-ring { flex-basis: 120px; height: 120px; }
+  .fuel-ring > div { height: 100px; width: 100px; }
+  .fuel-figures strong { font-size: 17px; }
+}
+@media (max-width: 700px) {
+  .agrosys-app .farm-dashboard { gap: 18px; padding: 22px 16px; }
+  .farm-heading h1 { font-size: 24px; }
+  .farm-heading p { font-size: 12px; line-height: 1.6; }
+  .farm-metrics { gap: 12px; grid-template-columns: minmax(0,1fr); }
+  .farm-metric { gap: 10px; min-height: 140px; padding: 18px 20px; }
+  .farm-panel-grid { gap: 16px; grid-auto-rows: 340px; grid-template-columns: minmax(0,1fr); }
+  .farm-panel-heading h2 { font-size: 14px; }
+  .farm-panel-heading > strong { font-size: 17px; }
+  .farm-panel-footer { font-size: 9px; }
+  .agrosys-app .text-action { font-size: 10px; }
+  .farm-chart-bars { gap: 10px; }
+  .farm-chart-scale { font-size: 8px; }
+  .farm-chart-day > span { font-size: 9px; }
+  .farm-consumption-chart { gap: 10px; grid-template-columns: 34px minmax(0,1fr); }
+}
+@media print {
+  .agrosys-app .farm-dashboard { padding: 0; }
+  .farm-heading button, .farm-metric button, .farm-panel-footer button { display: none; }
+}

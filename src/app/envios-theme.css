@@ -1,0 +1,309 @@
+/* AgroSys workspace — visual language shared with Envios.
+   Body scope keeps the legacy stylesheet from overriding these surfaces. */
+.agrosys-app {
+  --bg: #f5f7f5;
+  --panel: #fff;
+  --panel-soft: #f0f4f1;
+  --text: #25352d;
+  --muted: #738078;
+  --line: #e2e8e3;
+  --accent: #34785a;
+  --accent-dark: #255e44;
+  --shadow: 0 4px 20px #162f210c;
+  --radius: 18px;
+  --gap: 22px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.agrosys-app :is(h1,h2,h3,h4) { color: var(--text); font-weight: 650; letter-spacing: -.035em; }
+.agrosys-app :is(button,input,select,textarea) { font-family: inherit; font-size: 13px; }
+.agrosys-app button { border-radius: 11px; font-weight: 600; min-height: 40px; padding: 10px 15px; }
+.agrosys-app :is(input,select,textarea) { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; color: var(--text); min-height: 42px; padding: 10px 12px; }
+.agrosys-app :is(input,select,textarea,button):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.agrosys-app label { color: var(--muted); font-size: 12px; font-weight: 550; }
+.agrosys-app .eyebrow { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .13em; }
+.agrosys-app .icon-button { align-items: center; background: var(--surface-soft); border: 1px solid var(--line); color: var(--accent); display: inline-flex; height: 40px; justify-content: center; min-width: 40px; padding: 9px; }
+.agrosys-app .ghost-button { background: var(--surface-soft); color: var(--text); }
+.agrosys-app :is(.ghost-button,.icon-button):hover { background: var(--surface-soft); }
+
+/* Persistent workspace and navigation. */
+.agrosys-app .app-shell { background: var(--bg); display: grid; grid-template-columns: 246px minmax(0,1fr); height: 100dvh; min-height: 100dvh; }
+.agrosys-app .sidebar { background: var(--panel); border-right: 1px solid var(--line); gap: 22px; height: 100dvh; padding: 26px 16px 18px; }
+.agrosys-app .sidebar-brand { gap: 11px; min-height: 46px; padding: 0 10px; }
+.agrosys-app .sidebar-brand > svg { background: var(--accent); border-radius: 13px; color: var(--on-accent); height: 42px; padding: 9px; width: 42px; }
+.agrosys-app .sidebar-brand strong { color: var(--text); font-size: 23px; font-weight: 750; letter-spacing: -.055em; }
+.agrosys-app .sidebar-brand strong span { color: var(--accent); font-size: inherit; }
+.agrosys-app .sidebar-brand small { color: var(--muted); font-size: 10px; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agrosys-app .sidebar nav { align-content: start; gap: 8px; }
+.agrosys-app .nav-group { gap: 3px; }
+.agrosys-app .nav-group button { border-radius: 11px; color: var(--muted); font-size: 12px; font-weight: 550; min-height: 42px; padding: 10px 13px; }
+.agrosys-app .nav-group button svg { color: currentColor; }
+.agrosys-app .nav-group button:hover { background: var(--surface-soft); color: var(--accent); }
+.agrosys-app .nav-group button.active { background: var(--surface-soft); box-shadow: none; color: var(--accent); }
+.agrosys-app .nav-group button.active svg { color: var(--accent); }
+.agrosys-app .nav-group .nav-section-toggle { font-size: 11px; letter-spacing: .03em; text-transform: none; }
+.agrosys-app .nav-group .active-group { background: var(--surface-soft); color: var(--accent); }
+.agrosys-app .nav-subitems { border-left: 1px solid var(--line); gap: 3px; margin: 3px 0 5px 20px; padding: 0 0 0 9px; }
+.agrosys-app .nav-subitems button { min-height: 37px; padding: 8px 12px; }
+.agrosys-app .sidebar-footer { border-top: 1px solid var(--line); gap: 10px; grid-template-columns: 34px minmax(0,1fr) 34px; padding-top: 18px; }
+.agrosys-app .profile-avatar { align-items: center; background: var(--surface-soft); border-radius: 50%; color: var(--accent); display: flex; font-size: 14px; font-weight: 650; height: 34px; justify-content: center; }
+.agrosys-app .sidebar-footer strong { color: var(--text); font-size: 11px; }
+.agrosys-app .sidebar-footer div span { color: var(--muted); font-size: 10px; }
+.agrosys-app .sidebar-footer button { background: transparent; border: 0; height: 34px; min-height: 34px; min-width: 34px; }
+.agrosys-app .main-area { background: var(--bg); display: block; height: 100dvh; min-width: 0; overflow-x: hidden; overflow-y: auto; }
+.agrosys-app .workspace-header { align-items: center; background: var(--header-bg); border-bottom: 1px solid var(--line); display: flex; gap: 14px; height: 74px; justify-content: space-between; padding: 0 32px; position: sticky; top: 0; z-index: 20; }
+.agrosys-app .workspace-location { align-items: center; color: var(--muted); display: flex; font-size: 11px; gap: 14px; min-width: 0; }
+.agrosys-app .workspace-location > span:first-child { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agrosys-app .workspace-location strong { color: var(--text); font-weight: 550; }
+.agrosys-app .workspace-version { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.agrosys-app .workspace-version span { border-left: 1px solid var(--line); margin-left: 8px; padding-left: 8px; }
+.agrosys-app .mobile-navigation-toggle, .agrosys-app .navigation-scrim { display: none; }
+
+/* Page structure and aligned controls. */
+.agrosys-app :is(.module-content,.dashboard-reference,.report-page) { display: grid; gap: 24px; grid-template-columns: minmax(0,1fr); margin: 0 auto; max-width: 1660px; min-width: 0; padding: 32px; width: 100%; }
+.agrosys-app :is(.module-intro,.overview-heading) { align-items: center; display: flex; gap: 16px; justify-content: space-between; min-width: 0; }
+.agrosys-app :is(.module-intro,.overview-heading) h1 { font-size: clamp(23px,2.1vw,30px); line-height: 1.2; margin: 7px 0 8px; }
+.agrosys-app :is(.module-intro,.overview-heading) p { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0; }
+.agrosys-app .module-record-count { background: var(--surface-soft); border-radius: 8px; color: var(--muted); font-size: 11px; padding: 7px 11px; white-space: nowrap; }
+.agrosys-app .toolbar { align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; display: grid; gap: 16px; grid-template-columns: minmax(180px,1fr) auto; padding: 14px; }
+.agrosys-app .search-box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; box-shadow: none; color: var(--muted); gap: 10px; height: 42px; max-width: 400px; min-width: 0; padding: 0 12px; width: 100%; }
+.agrosys-app .search-box input { background: transparent; border: 0; height: 40px; min-height: 40px; padding: 0; }
+.agrosys-app .toolbar .row-actions { gap: 8px; }
+.agrosys-app .fleet-filter select { background: var(--panel); font-size: 12px; min-width: 150px; }
+.agrosys-app :is(.module-subnav,.financial-status-filter) { background: var(--surface-soft); border: 0; border-radius: 11px; padding: 4px; }
+.agrosys-app :is(.module-subnav,.financial-status-filter) button { background: transparent; border-radius: 8px; color: var(--muted); font-size: 11px; min-height: 33px; }
+.agrosys-app :is(.module-subnav,.financial-status-filter) button.active { background: var(--panel); box-shadow: 0 2px 6px var(--shadow-color); color: var(--accent); }
+.agrosys-app .module-subnav { flex-wrap: wrap; max-width: 100%; }
+
+/* Every card uses the same grid, content limits and anchored footer. */
+.agrosys-app :is(.record-card-grid,.fleet-card-grid) { align-items: stretch; display: grid; gap: 20px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.agrosys-app :is(.record-card,button.fleet-card) { align-content: stretch; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); color: var(--text); display: grid; gap: 16px; grid-template-rows: auto 1fr auto; min-height: 250px; min-width: 0; padding: 22px; position: relative; text-align: left; transition: border-color .15s,box-shadow .15s; }
+.agrosys-app :is(.record-card,button.fleet-card):hover { background: var(--panel); border-color: var(--line); box-shadow: 0 7px 24px var(--shadow-color); transform: none; }
+.agrosys-app .record-card { grid-template-rows: 32px 1fr auto 30px; }
+.agrosys-app .record-card-top { align-items: center; height: 32px; min-width: 0; }
+.agrosys-app .record-card-module { color: var(--accent); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.agrosys-app .record-card-main { align-content: start; display: grid; gap: 6px; min-width: 0; }
+.agrosys-app .record-card-main strong { -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text); display: -webkit-box; font-size: 17px; font-weight: 650; line-height: 1.4; max-height: 48px; overflow: hidden; overflow-wrap: anywhere; }
+.agrosys-app .record-card-main :is(small,span) { color: var(--muted); font-size: 11px; font-weight: 450; line-height: 1.5; }
+.agrosys-app .record-card-main > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agrosys-app .record-card-meta { align-self: end; display: grid; gap: 10px; grid-row: 3; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.agrosys-app .record-card-meta div { background: var(--surface-soft); border: 0; border-radius: 9px; min-width: 0; padding: 10px; }
+.agrosys-app .record-card-meta span { color: var(--muted); font-size: 9px; }
+.agrosys-app .record-card-meta strong { color: var(--text); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agrosys-app .record-card-footer { align-items: center; align-self: end; border-top: 1px solid var(--line); color: var(--muted); display: flex; font-size: 10px; grid-row: 4; justify-content: space-between; padding-top: 12px; }
+.agrosys-app .record-card-footer svg { color: var(--accent); }
+.agrosys-app .record-card-status { background: var(--positive-soft); border-radius: 7px; color: var(--positive); font-size: 10px; padding: 5px 8px; }
+.agrosys-app .record-card-status.inactive { background: var(--surface-soft); color: var(--muted); }
+.agrosys-app .record-card.employee-card { gap: 14px; grid-template-rows: 42px 1fr auto 30px; }
+.agrosys-app .employee-card-info-grid { gap: 8px; margin-top: 10px; }
+.agrosys-app .employee-card-info { background: var(--surface-soft); border: 0; border-radius: 8px; font-size: 11px; min-height: 30px; }
+.agrosys-app :is(.record-card-icon,.employee-card-icon) { background: var(--surface-soft); color: var(--accent); height: 40px; width: 40px; }
+.agrosys-app .fleet-card-heading { align-items: flex-start; }
+.agrosys-app .fleet-card-icon { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); height: 44px; width: 44px; }
+.agrosys-app button.asset-card { background: var(--panel); border-color: var(--line); }
+.agrosys-app .fleet-badge { background: var(--surface-soft); border-radius: 7px; color: var(--text); font-size: 10px; font-weight: 600; padding: 5px 9px; }
+.agrosys-app .fleet-badge.neutral { background: var(--surface-soft); color: var(--muted); }
+.agrosys-app .fleet-badge.amber { background: var(--warning-soft); color: var(--warning-ink); }
+.agrosys-app .fleet-card-identity { align-content: start; gap: 7px; min-height: 81px; }
+.agrosys-app .fleet-card-type { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.agrosys-app .fleet-card-identity strong { -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text); display: -webkit-box; font-size: 18px; font-weight: 650; line-height: 1.4; overflow: hidden; overflow-wrap: anywhere; }
+.agrosys-app .fleet-plate { color: var(--muted); font-size: 12px; font-weight: 550; letter-spacing: .03em; }
+.agrosys-app .fleet-description { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.agrosys-app .fleet-card-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; margin: 0; min-height: 32px; padding-top: 14px; }
+.agrosys-app .fleet-card-footer > svg { color: var(--accent); }
+.agrosys-app .fleet-card-footer strong { color: var(--text); font-size: 15px; }
+.agrosys-app button.service-card { background: var(--panel); border-color: var(--line); }
+.agrosys-app .service-card .fleet-card-icon { background: var(--surface-soft); border-color: var(--line); color: var(--muted); }
+
+/* Forms, reports and vehicle history share the same spacing. */
+.agrosys-app .modal-backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
+.agrosys-app .modal-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 90px var(--shadow-color); gap: 20px; max-height: 88dvh; padding: 26px; }
+.agrosys-app .modal-header { align-items: start; border-bottom: 1px solid var(--line); padding-bottom: 17px; }
+.agrosys-app .modal-header h3 { font-size: 20px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.agrosys-app .modal-header span { color: var(--muted); font-size: 11px; }
+.agrosys-app .modal-header button { flex: 0 0 36px; height: 36px; min-height: 36px; min-width: 36px; }
+.agrosys-app :is(.detail-grid,.form-grid) { align-items: start; gap: 16px; }
+.agrosys-app .detail-grid > div { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; box-shadow: none; gap: 7px; min-width: 0; padding: 13px; }
+.agrosys-app .detail-grid span { color: var(--muted); font-size: 10px; font-weight: 500; }
+.agrosys-app .detail-grid strong { color: var(--text); font-size: 12px; font-weight: 550; }
+.agrosys-app .record-form label { color: var(--muted); font-size: 11px; gap: 6px; }
+.agrosys-app .record-form :is(input,select) { height: 44px; }
+.agrosys-app :is(.form-actions,.detail-actions) { border-top: 1px solid var(--line); gap: 8px; padding-top: 16px; }
+.agrosys-app .history-summary { gap: 10px; }
+.agrosys-app .history-summary > div { background: var(--surface-soft); border-color: var(--line); border-radius: 12px; }
+.agrosys-app .history-summary > div:nth-child(2) { background: var(--surface-soft); border-color: var(--line); }
+.agrosys-app .history-summary > div:nth-child(3) { background: var(--surface-soft); border-color: var(--line); }
+.agrosys-app .history-summary span { color: var(--muted); font-size: 10px; }
+.agrosys-app .history-summary strong { color: var(--text); font-size: 15px; }
+.agrosys-app .timeline-marker { background: var(--surface-soft); color: var(--muted); }
+.agrosys-app .history-service { border-color: var(--line); border-radius: 12px; padding: 16px; }
+.agrosys-app .history-service p { font-size: 12px; }
+.agrosys-app .history-service footer strong { color: var(--text); font-size: 13px; }
+.agrosys-app .history-state { background: var(--surface-soft); border-color: var(--line); }
+.agrosys-app .history-heading h4 { font-size: 14px; }
+.agrosys-app .history-heading p { color: var(--muted); font-size: 11px; }
+.agrosys-app .table-wrap { border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+.agrosys-app :is(th,td) { border-color: var(--line); font-size: 12px; padding: 13px 16px; }
+.agrosys-app th { background: var(--surface-soft); color: var(--muted); font-size: 10px; }
+.agrosys-app :is(.report-metric,.report-filter-summary,.empty-state,.nfe-preview) { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+.agrosys-app .report-metric { min-width: 0; padding: 20px; }
+.agrosys-app .report-metric strong { color: var(--text); font-size: 23px; }
+.agrosys-app .empty-state { color: var(--muted); font-size: 12px; padding: 36px 20px; }
+.agrosys-app .record-pagination { color: var(--muted); font-size: 11px; }
+
+/* Full pages for records; maintenance starts with vehicles, then service rows. */
+.agrosys-app .back-link { align-items: center; align-self: start; background: transparent; border: 0; border-radius: 0; color: var(--muted); display: inline-flex; font-size: 12px; font-weight: 500; gap: 7px; justify-self: start; min-height: 28px; padding: 0; text-decoration: none; }
+.agrosys-app .back-link:hover { background: transparent; color: var(--accent); }
+.agrosys-app .primary-link { align-items: center; background: var(--accent); border-radius: 10px; color: var(--on-accent); display: inline-flex; flex-shrink: 0; font-size: 12px; font-weight: 550; gap: 7px; padding: 11px 15px; text-decoration: none; }
+.agrosys-app .primary-link:hover { background: var(--accent-dark); }
+.agrosys-app .record-page-wrapper { display: grid; gap: 24px; min-width: 0; }
+.agrosys-app .record-detail-page { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; display: grid; gap: 28px; min-width: 0; padding: 32px; }
+.agrosys-app .record-page-header { align-items: start; border-bottom: 1px solid var(--line); display: flex; gap: 16px; justify-content: space-between; padding-bottom: 24px; }
+.agrosys-app .record-page-header h1 { font-size: clamp(22px,2.2vw,30px); font-weight: 600; line-height: 1.3; margin: 8px 0; overflow-wrap: anywhere; }
+.agrosys-app .record-page-header div > span:last-child:not(.eyebrow) { color: var(--muted); font-size: 12px; }
+.agrosys-app .record-detail-page .detail-grid { gap: 0 32px; }
+.agrosys-app .record-detail-page .detail-grid > div { background: var(--panel); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; gap: 8px; padding: 17px 0; }
+.agrosys-app .record-detail-page .detail-grid strong { font-size: 14px; font-weight: 500; line-height: 1.7; white-space: pre-wrap; }
+.agrosys-app .record-detail-page .detail-grid span { font-size: 11px; }
+.agrosys-app .record-detail-page .vehicle-data-heading { border: 0; color: var(--text); font-size: 15px; font-weight: 550; padding: 0; }
+.agrosys-app .maintenance-summary { align-items: center; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 16px 28px; padding-bottom: 19px; }
+.agrosys-app .maintenance-summary > span { color: var(--muted); font-size: 12px; }
+.agrosys-app .maintenance-summary strong { color: var(--text); font-size: 13px; font-weight: 550; margin: 0 4px; }
+.agrosys-app .result-caption { color: var(--muted); font-size: 11px; }
+.agrosys-app .maintenance-vehicle-grid { display: grid; gap: 18px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.agrosys-app .maintenance-vehicle-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: var(--text); display: grid; gap: 18px; grid-template-rows: 36px 1fr 32px; min-height: 210px; min-width: 0; padding: 22px; text-decoration: none; }
+.agrosys-app .maintenance-vehicle-card:hover { border-color: var(--line); }
+.agrosys-app .maintenance-vehicle-top { align-items: center; color: var(--muted); display: flex; justify-content: space-between; }
+.agrosys-app .neutral-icon { align-items: center; background: var(--surface-soft); border-radius: 9px; color: var(--muted); display: inline-flex; height: 36px; justify-content: center; width: 36px; }
+.agrosys-app .maintenance-vehicle-identity { align-content: start; display: grid; gap: 6px; min-width: 0; }
+.agrosys-app .maintenance-vehicle-identity strong { color: var(--text); font-size: 18px; font-weight: 600; letter-spacing: .01em; overflow-wrap: anywhere; }
+.agrosys-app .maintenance-vehicle-identity > span { -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted); display: -webkit-box; font-size: 12px; line-height: 1.5; overflow: hidden; overflow-wrap: anywhere; }
+.agrosys-app .maintenance-vehicle-card footer { align-items: center; border-top: 1px solid var(--line); color: var(--muted); display: flex; font-size: 10px; gap: 8px; justify-content: space-between; padding-top: 12px; }
+.agrosys-app .service-list { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.agrosys-app .service-list > header, .agrosys-app .service-list-row { align-items: center; display: grid; gap: 24px; grid-template-columns: minmax(0,1fr) minmax(110px,.35fr) 140px; min-width: 0; padding: 20px 24px; }
+.agrosys-app .service-list > header { background: var(--surface-soft); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.agrosys-app .service-list > header > span:last-child { text-align: right; }
+.agrosys-app .service-list-row { border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.agrosys-app .service-list-row:last-child { border-bottom: 0; }
+.agrosys-app .service-list-row:hover { background: var(--surface-soft); }
+.agrosys-app .service-list-main { display: grid; gap: 9px; min-width: 0; }
+.agrosys-app .service-date { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: 11px; gap: 12px; }
+.agrosys-app .service-type { background: var(--surface-soft); border-radius: 5px; color: var(--muted); font-size: 10px; padding: 3px 7px; }
+.agrosys-app .service-list-main > strong { -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text); display: -webkit-box; font-size: 13px; font-weight: 500; line-height: 1.6; overflow: hidden; overflow-wrap: anywhere; }
+.agrosys-app .service-workshop { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.agrosys-app .service-list-cost { align-items: center; color: var(--text); display: flex; font-size: 13px; font-weight: 550; gap: 16px; justify-content: flex-end; }
+.agrosys-app .service-list-cost svg { color: var(--muted); flex-shrink: 0; }
+.agrosys-app .history-heading h2 { font-size: 17px; font-weight: 550; margin: 0 0 6px; }
+.agrosys-app .record-detail-page .form-actions { justify-content: flex-start; }
+.agrosys-app .reference-list-icon[class] { background: var(--surface-soft); color: var(--muted); }
+.agrosys-app .reference-progress-track span { background: var(--surface-soft); }
+.agrosys-app .overview-breakdown > summary { color: var(--muted); cursor: pointer; font-size: 12px; padding: 10px 0; }
+.agrosys-app .overview-breakdown .reference-progress-panel { margin-top: 14px; }
+
+/* A visibly new entry screen. */
+.agrosys-app .login-page { background: var(--panel); display: grid; gap: 0; grid-template-columns: 1fr 1fr; min-height: 100dvh; padding: 0; place-items: stretch; }
+.agrosys-app .login-cover { background: var(--accent); color: var(--on-accent); display: flex; flex-direction: column; gap: 60px; justify-content: space-between; overflow: hidden; padding: 48px clamp(30px,5vw,90px); position: relative; }
+.agrosys-app .login-cover::after { border: 1px solid var(--line); border-radius: 50%; bottom: -280px; content: ""; height: 650px; pointer-events: none; position: absolute; right: -330px; width: 650px; box-shadow: 0 0 0 65px var(--cover-line),0 0 0 130px var(--cover-line); }
+.agrosys-app .login-wordmark { align-items: center; display: flex; font-size: 23px; font-weight: 700; gap: 10px; letter-spacing: -.04em; }
+.agrosys-app .login-cover-content { position: relative; z-index: 1; }
+.agrosys-app .login-kicker { color: var(--cover-text); font-size: 10px; font-weight: 600; letter-spacing: .14em; }
+.agrosys-app .login-cover h2 { color: var(--on-accent); font-size: clamp(30px,3.6vw,58px); font-weight: 600; line-height: 1.15; margin: 22px 0; }
+.agrosys-app .login-cover h2 em { color: var(--cover-text); font-style: normal; }
+.agrosys-app .login-cover p { color: var(--cover-text); font-size: 13px; line-height: 1.9; max-width: 350px; }
+.agrosys-app .login-feature-list { display: grid; gap: 13px; margin-top: 32px; }
+.agrosys-app .login-feature-list span { align-items: center; color: var(--cover-text); display: flex; font-size: 12px; gap: 10px; }
+.agrosys-app .login-cover-footer { align-items: center; color: var(--cover-text); display: flex; font-size: 11px; gap: 20px; justify-content: space-between; position: relative; z-index: 1; }
+.agrosys-app .login-access { align-items: center; display: flex; flex-direction: column; justify-content: center; padding: 50px 30px; position: relative; }
+.agrosys-app .login-panel { background: transparent; border: 0; box-shadow: none; gap: 12px; max-width: 370px; padding: 0; }
+.agrosys-app .login-panel .brand-mark { background: var(--surface-soft); border-radius: 14px; color: var(--accent); height: 50px; margin-bottom: 14px; width: 50px; }
+.agrosys-app .login-panel h1 { font-size: 32px; font-weight: 650; line-height: 1.2; }
+.agrosys-app .login-panel > p { color: var(--muted); font-size: 12px; margin: 0 0 22px; }
+.agrosys-app .login-form { gap: 18px; }
+.agrosys-app .login-form input { background: var(--surface-soft); height: 49px; }
+.agrosys-app .login-form button[type=submit] { height: 48px; justify-content: center; margin-top: 6px; }
+.agrosys-app .login-form .ghost-button { background: transparent; color: var(--muted); font-size: 11px; justify-content: center; }
+.agrosys-app .login-access-footer { bottom: 24px; color: var(--muted); font-size: 10px; position: absolute; }
+
+@media (min-width: 1550px) {
+  .agrosys-app :is(.record-card-grid,.fleet-card-grid) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 1200px) {
+  .agrosys-app .maintenance-vehicle-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .agrosys-app .app-shell { grid-template-columns: 218px minmax(0,1fr); }
+  .agrosys-app :is(.module-content,.dashboard-reference,.report-page) { padding: 24px; }
+  .agrosys-app :is(.record-card-grid,.fleet-card-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .agrosys-app .overview-metrics .reference-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .agrosys-app .overview-workbench { grid-template-columns: minmax(0,1.5fr) minmax(230px,1fr); }
+  .agrosys-app .overview-operations { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .agrosys-app .reference-bottom-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 940px) {
+  .agrosys-app { overflow: hidden; }
+  .agrosys-app .app-shell { grid-template-columns: minmax(0,1fr); height: 100dvh; overflow: hidden; }
+  .agrosys-app .main-area { height: 100dvh; overflow-y: auto; }
+  .agrosys-app .sidebar { bottom: 0; height: 100dvh; left: 0; max-width: calc(100vw - 55px); position: fixed; top: 0; transform: translateX(-100%); visibility: hidden; width: 246px; z-index: 65; }
+  .agrosys-app .sidebar nav { overflow-y: auto; }
+  .agrosys-app .navigation-open .sidebar { transform: translateX(0); visibility: visible; }
+  .agrosys-app .navigation-scrim { background: var(--backdrop); border-radius: 0; display: block; inset: 0; position: fixed; z-index: 60; }
+  .agrosys-app .mobile-navigation-toggle { display: inline-flex; flex: 0 0 36px; height: 36px; min-height: 36px; min-width: 36px; }
+  .agrosys-app .workspace-header { gap: 12px; height: 66px; padding: 0 20px; }
+  .agrosys-app .workspace-location { flex: 1; font-size: 10px; gap: 9px; }
+  .agrosys-app .workspace-location > span:first-child { max-width: 120px; }
+  .agrosys-app .workspace-version { font-size: 9px; }
+  .agrosys-app .toolbar { align-items: stretch; display: flex; flex-direction: column; }
+  .agrosys-app .toolbar .row-actions { justify-content: flex-start; }
+  .agrosys-app .search-box { max-width: none; }
+  .agrosys-app .overview-workbench { grid-template-columns: minmax(0,1.5fr) minmax(220px,1fr); }
+  .agrosys-app .reference-stat-card { min-height: 176px; }
+  .agrosys-app .reference-progress-panel { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .agrosys-app .form-grid, .agrosys-app .detail-grid { grid-template-columns: 1fr; }
+  .agrosys-app .span-2 { grid-column: span 1; }
+  .agrosys-app .login-cover { padding: 35px; }
+  .agrosys-app .login-cover h2 { font-size: 36px; }
+}
+@media (max-width: 640px) {
+  .agrosys-app .maintenance-vehicle-grid { grid-template-columns: minmax(0,1fr); }
+  .agrosys-app .record-detail-page { gap: 22px; padding: 20px; }
+  .agrosys-app .service-list > header { display: none; }
+  .agrosys-app .service-list-row { gap: 12px; grid-template-columns: minmax(0,1fr) auto; padding: 18px; }
+  .agrosys-app .service-list-main { grid-column: 1 / -1; }
+  .agrosys-app .service-workshop { font-size: 11px; }
+  .agrosys-app .service-list-cost { font-size: 12px; gap: 10px; }
+  .agrosys-app :is(.module-content,.dashboard-reference,.report-page) { gap: 18px; padding: 20px 16px; }
+  .agrosys-app .workspace-header { padding: 0 16px; }
+  .agrosys-app .workspace-version { display: none; }
+  .agrosys-app :is(.module-intro,.overview-heading) { align-items: start; }
+  .agrosys-app .module-intro { flex-direction: column; gap: 12px; }
+  .agrosys-app :is(.module-intro,.overview-heading) h1 { font-size: 24px; }
+  .agrosys-app :is(.module-intro,.overview-heading) p { font-size: 11px; }
+  .agrosys-app :is(.record-card-grid,.fleet-card-grid) { gap: 16px; grid-template-columns: minmax(0,1fr); }
+  .agrosys-app .overview-metrics .reference-stat-grid { gap: 12px; }
+  .agrosys-app .reference-stat-card { gap: 6px; min-height: 162px; padding: 16px; }
+  .agrosys-app .reference-stat-card > strong { font-size: 21px; }
+  .agrosys-app .reference-stat-card > small { font-size: 9px; }
+  .agrosys-app .overview-workbench { gap: 16px; grid-template-columns: minmax(0,1fr); }
+  .agrosys-app .overview-reserve { gap: 0; min-height: 280px; padding: 22px; }
+  .agrosys-app .overview-reserve button { margin-top: 24px; }
+  .agrosys-app .overview-operations { gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .agrosys-app .operation-tile { gap: 10px; padding: 14px 12px; }
+  .agrosys-app .reference-progress-panel { gap: 24px; grid-template-columns: minmax(0,1fr); }
+  .agrosys-app :is(.reference-chart-card,.reference-list-card,.reference-table-card,.reference-progress-panel) { padding: 20px; }
+  .agrosys-app .reference-chart { height: 162px; }
+  .agrosys-app .reference-bars { gap: 8px; }
+  .agrosys-app .modal-backdrop { padding: 12px; }
+  .agrosys-app .modal-panel { gap: 16px; max-height: 92dvh; padding: 18px; }
+  .agrosys-app .modal-header h3 { font-size: 18px; }
+  .agrosys-app .login-page { grid-template-columns: minmax(0,1fr); overflow-y: auto; }
+  .agrosys-app .login-cover { display: none; }
+  .agrosys-app .login-access { min-height: 100dvh; padding: 55px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agrosys-app :is(button,.record-card) { transition: none; }
+}
+@media print {
+  .agrosys-app { background: var(--panel); overflow: visible; }
+  .agrosys-app :is(.sidebar,.workspace-header,.navigation-scrim) { display: none; }
+  .agrosys-app :is(.app-shell,.main-area) { display: block; height: auto; overflow: visible; }
+  .agrosys-app :is(.module-content,.dashboard-reference,.report-page) { padding: 0; }
+}

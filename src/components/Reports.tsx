@@ -13,6 +13,9 @@ import {
   toCurrency
 } from "@/lib/format";
 import { exportReportPdf } from "@/lib/report-pdf";
+import { SensitiveValue, usePreferences } from "@/components/PreferencesProvider";
+import { userMessage } from "@/lib/user-message";
+import { isPrivateField } from "@/lib/privacy";
 import type { AppRecord, ModuleConfig } from "@/types/domain";
 
 type Props = {
@@ -98,7 +101,7 @@ function fieldLabel(module: ModuleConfig, field: string) {
 }
 
 function isCurrencyField(field: string) {
-  return ["valor", "valor_litro", "valor_total", "custo_total", "salario"].includes(field);
+  return isPrivateField(field) && field !== "pecas_utilizadas";
 }
 
 function fuelRecordTotal(record: AppRecord) {
@@ -369,6 +372,7 @@ function buildMetrics(moduleKey: string, records: AppRecord[]): Metric[] {
 }
 
 export function Reports({ allowedModules }: Props) {
+  const { valuesHidden } = usePreferences();
   const reportModules = useMemo(
     () => allowedModules.filter((module) => module.collection && module.key !== "empresa"),
     [allowedModules]
@@ -532,7 +536,7 @@ export function Reports({ allowedModules }: Props) {
         const nextRecords = await listRecords(selectedModule.collection, REPORT_MAX_RECORDS);
         if (active) setRecords(nextRecords);
       } catch (loadError) {
-        if (active) setError(loadError instanceof Error ? loadError.message : "Não foi possível carregar o relatório.");
+        if (active) setError(userMessage(loadError, "Não foi possível carregar o relatório."));
       } finally {
         if (active) setLoading(false);
       }
@@ -618,7 +622,7 @@ export function Reports({ allowedModules }: Props) {
     try {
       setRecords(await listRecords(selectedModule.collection, REPORT_MAX_RECORDS, { force: true }));
     } catch (refreshError) {
-      setError(refreshError instanceof Error ? refreshError.message : "Não foi possível atualizar o relatório.");
+      setError(userMessage(refreshError, "Não foi possível atualizar o relatório."));
     } finally {
       setLoading(false);
     }
@@ -643,7 +647,7 @@ export function Reports({ allowedModules }: Props) {
   }
 
   async function exportPdf() {
-    if (!selectedModule) return;
+    if (!selectedModule || valuesHidden) return;
     const issuedAt = new Date().toLocaleString("pt-BR");
     setPrintIssuedAt(issuedAt);
 
@@ -666,7 +670,7 @@ export function Reports({ allowedModules }: Props) {
         )
       });
     } catch (exportError) {
-      setError(exportError instanceof Error ? exportError.message : "Não foi possível gerar o PDF.");
+      setError(userMessage(exportError, "Não foi possível gerar o relatório."));
     }
   }
 
@@ -701,7 +705,7 @@ export function Reports({ allowedModules }: Props) {
           <RefreshCw size={18} />
           Atualizar
         </button>
-        <button onClick={exportPdf}>
+        <button onClick={exportPdf} disabled={valuesHidden} title={valuesHidden ? "Mostre os valores para exportar" : undefined}>
           <Download size={18} />
           Exportar PDF
         </button>
@@ -827,8 +831,8 @@ export function Reports({ allowedModules }: Props) {
         {metrics.map((metric) => (
           <article className="report-metric" key={metric.label}>
             <span>{metric.label}</span>
-            <strong>{metric.value}</strong>
-            <small>{metric.detail}</small>
+            <strong><SensitiveValue>{metric.value}</SensitiveValue></strong>
+            <small><SensitiveValue>{metric.detail}</SensitiveValue></small>
           </article>
         ))}
       </section>
@@ -859,7 +863,7 @@ export function Reports({ allowedModules }: Props) {
               filteredRecords.map((record) => (
                 <tr key={record.id}>
                   {tableFields.map((field) => (
-                    <td key={field}>{displayReportCell(selectedModule, field, record, tankLabels, stationLabels)}</td>
+                    <td key={field}>{isPrivateField(field) ? <SensitiveValue>{displayReportCell(selectedModule, field, record, tankLabels, stationLabels)}</SensitiveValue> : displayReportCell(selectedModule, field, record, tankLabels, stationLabels)}</td>
                   ))}
                 </tr>
               ))
